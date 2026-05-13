@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparador de Personajes · Free Fire</title>
+<link rel="stylesheet" href="ComparadorPersonajes.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PWP46H8P');</script>
+<!-- End Google Tag Manager -->
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PWP46H8P"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<header>
+  <div class="hdr-badge">Free Fire · Personajes 2025</div>
+  <h1>⚡ Comparador de <span class="accent">Personajes</span></h1>
+  <p>Selecciona hasta 2 personajes para comparar habilidades, stats y sinergias</p>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('comparar',this)">Comparar</button>
+    <button class="tab" onclick="switchTab('browser',this)">Ver todos</button>
+    <button class="tab" onclick="switchTab('combos',this)">Mejores combos</button>
+  </div>
+
+  <!-- ===== COMPARAR ===== -->
+  <div class="panel active" id="panel-comparar">
+
+    <!-- SLOTS -->
+    <div class="card">
+      <div class="card-title">Elige tus personajes</div>
+      <div class="slots-header">
+        <div class="slot-box" id="slot-a" onclick="clearSlot('a')">
+          <div class="sb-emoji" id="slot-a-emoji">❓</div>
+          <div class="sb-name" id="slot-a-name">Personaje A</div>
+          <div class="sb-hint" id="slot-a-hint">Selecciona abajo</div>
+        </div>
+        <div class="vs-circle">VS</div>
+        <div class="slot-box" id="slot-b" onclick="clearSlot('b')">
+          <div class="sb-emoji" id="slot-b-emoji">❓</div>
+          <div class="sb-name" id="slot-b-name">Personaje B</div>
+          <div class="sb-hint" id="slot-b-hint">Selecciona abajo</div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filter-row" id="compare-filters"></div>
+      <!-- Grid -->
+      <div class="chars-grid" id="compare-grid"></div>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="compare-result">
+      <div class="empty"><div class="ei">⚡</div>Selecciona 2 personajes para ver la comparación</div>
+    </div>
+  </div>
+
+  <!-- ===== BROWSER ===== -->
+  <div class="panel" id="panel-browser">
+    <div class="card">
+      <div class="card-title">Todos los personajes</div>
+      <div class="filter-row" id="browser-filters"></div>
+      <div class="chars-grid" id="browser-grid"></div>
+    </div>
+    <div id="browser-detail"></div>
+  </div>
+
+  <!-- ===== COMBOS ===== -->
+  <div class="panel" id="panel-combos">
+    <div class="card">
+      <div class="card-title">Mejores combos de habilidades 2025</div>
+      <p style="font-size:13px;color:var(--muted2);margin-bottom:1.25rem">Combinaciones de 3-4 personajes probadas en el meta competitivo. Recuerda que puedes equipar habilidades de otros personajes si los tienes desbloqueados.</p>
+      <div class="combos-grid" id="combos-grid"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =====================================================
+//  BASE DE DATOS DE PERSONAJES
+// =====================================================
+const CHARS = [
+  {
+    id:'alok', name:'DJ Alok', emoji:'🎵', role:'Soporte',
+    type:'Activa', tier:'S',
+    color:'#9b59ff',
+    stats:{hp:200, velocidad:82, combate:65, supervivencia:90, soporte:95, utilidad:80},
+    skill:{
+      name:'Ritmo Brutal', icon:'🎵',
+      desc:'Crea un aura de 5m que cura 5 HP/seg durante 10 seg y aumenta la velocidad de movimiento en 15%.',
+      detail:'Radio: 5m · Duración: 10s · Cura: 5 HP/s · +15% velocidad',
+      cooldown:'45s',
+    },
+    tags:['Curación','Velocidad','Escuadrón'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'El personaje más popular de Free Fire. Su aura combina curación y movilidad, haciéndolo ideal en cualquier situación.',
+    style:'Agresivo / Apoyo',
+    synergy:'K, Dimitri, Kelly',
+  },
+  {
+    id:'chrono', name:'Chrono', emoji:'⏱️', role:'Defensa',
+    type:'Activa', tier:'S',
+    color:'#4fa3ff',
+    stats:{hp:210, velocidad:75, combate:80, supervivencia:88, soporte:55, utilidad:85},
+    skill:{
+      name:'Campo de Fuerza', icon:'🛡️',
+      desc:'Crea un campo de fuerza que bloquea hasta 800 puntos de daño. Puedes disparar desde adentro. +10% velocidad a aliados dentro.',
+      detail:'Daño absorbido: 800 · Duración: 6s · Radio: 3.5m',
+      cooldown:'120s',
+    },
+    tags:['Escudo','Defensa','Área'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'Crea una burbuja protectora que bloquea hasta 800 de daño. Perfecto para pelear en zona o proteger al equipo.',
+    style:'Defensivo / Táctico',
+    synergy:'Alok, Wukong, Hayato',
+  },
+  {
+    id:'k', name:'K (Captain Booyah)', emoji:'🥋', role:'Soporte',
+    type:'Activa', tier:'S',
+    color:'#ffbe00',
+    stats:{hp:200, velocidad:70, combate:70, supervivencia:85, soporte:92, utilidad:88},
+    skill:{
+      name:'Modo Psicología', icon:'🧠',
+      desc:'Dos modos: Jiu-jitsu (aliados recuperan 500% más EP) o Psicología (recupera 2 EP cada 2 segundos, máx 150 EP).',
+      detail:'Modo activo/pasivo · Cambio de modo: 3s CD',
+      cooldown:'3s (cambio de modo)',
+    },
+    tags:['EP','Recuperación','Equipo'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'Gestiona el EP del equipo. Su habilidad dual lo hace esencial en squads que dependen de la regeneración de vida.',
+    style:'Soporte / Sustain',
+    synergy:'Alok, A124, Dimitri',
+  },
+  {
+    id:'kelly', name:'Kelly', emoji:'🏃', role:'Velocidad',
+    type:'Pasiva', tier:'A',
+    color:'#1fd97a',
+    stats:{hp:185, velocidad:96, combate:72, supervivencia:70, soporte:35, utilidad:60},
+    skill:{
+      name:'Velocista', icon:'💨',
+      desc:'Velocidad de carrera +6%. Después de correr 4 segundos, el primer disparo causa +106% de daño.',
+      detail:'+6% velocidad base · Daño primer disparo ×2.06 tras 4s carrera',
+      cooldown:'Pasiva',
+    },
+    tags:['Velocidad','Rush','Flanqueo'],
+    precio:'Gratis / 2000 🪙',
+    desc:'La más rápida del juego. Ideal para rushear, flanquear y sorprender a enemigos con el primer disparo potenciado.',
+    style:'Agresivo / Rush',
+    synergy:'Dasha, Hayato, Alok',
+  },
+  {
+    id:'hayato', name:'Hayato', emoji:'⚔️', role:'Combate',
+    type:'Pasiva', tier:'A',
+    color:'#ff3d3d',
+    stats:{hp:190, velocidad:74, combate:92, supervivencia:78, soporte:30, utilidad:65},
+    skill:{
+      name:'Arte del Bushido', icon:'⚔️',
+      desc:'Por cada 10% de HP perdido, el daño de armadura de penetración aumenta en 7.5%. Renacer: reduce el daño frontal en 20%.',
+      detail:'+7.5% pen. armadura por cada 10% HP perdido',
+      cooldown:'Pasiva',
+    },
+    tags:['Daño','Penetración','1v1'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'Más peligroso cuando más bajo de vida. Rompe armaduras con facilidad cuando está en riesgo.',
+    style:'Agresivo / Duelos',
+    synergy:'Alok, Wukong, Chrono',
+  },
+  {
+    id:'wukong', name:'Wukong', emoji:'🐒', role:'Sigilo',
+    type:'Activa', tier:'A',
+    color:'#8b6914',
+    stats:{hp:185, velocidad:72, combate:68, supervivencia:80, soporte:30, utilidad:92},
+    skill:{
+      name:'Camuflaje', icon:'🌿',
+      desc:'Se convierte en un arbusto durante 15 segundos. Al eliminar a un enemigo, la habilidad se reinicia.',
+      detail:'Duración: 15s · Reset al kill',
+      cooldown:'200s (sin reset)',
+    },
+    tags:['Sigilo','Emboscada','Reset'],
+    precio:'199 💎 / 10000 🪙',
+    desc:'Maestro del camuflaje. Perfecto para emboscadas. Si eliminas a alguien, el CD se resetea infinitamente.',
+    style:'Sigiloso / Emboscada',
+    synergy:'Otho, Hayato, Chrono',
+  },
+  {
+    id:'moco', name:'Moco', emoji:'💜', role:'Información',
+    type:'Pasiva', tier:'A',
+    color:'#c084fc',
+    stats:{hp:180, velocidad:70, combate:60, supervivencia:65, soporte:75, utilidad:95},
+    skill:{
+      name:'Rastreo Hacker', icon:'📡',
+      desc:'Marca al enemigo en el mapa durante 5 segundos después de dispararle. La info se comparte con el equipo.',
+      detail:'Duración marca: 5s · Se comparte con aliados',
+      cooldown:'Pasiva',
+    },
+    tags:['Información','Marcado','Equipo'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'Convierte cada disparo en intel. Los enemigos marcados son visibles para todo el equipo.',
+    style:'Táctico / Equipo',
+    synergy:'Alok, Kelly, Otho',
+  },
+  {
+    id:'dimitri', name:'Dimitri', emoji:'🩺', role:'Soporte',
+    type:'Activa', tier:'A',
+    color:'#1fd97a',
+    stats:{hp:195, velocidad:68, combate:55, supervivencia:82, soporte:96, utilidad:72},
+    skill:{
+      name:'Zona Sanadora', icon:'💚',
+      desc:'Crea una zona de 3.5m donde el jugador y los aliados se curan a 3 HP/seg. Los aliados pueden revivirse solos dentro.',
+      detail:'Radio: 3.5m · Curación: 3 HP/s · Duración: 10s · Auto-revive',
+      cooldown:'60s',
+    },
+    tags:['Curación','Auto-revive','Zona'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'El único personaje que permite auto-revivirse a los aliados. Imprescindible en squads competitivos.',
+    style:'Soporte / Ranked',
+    synergy:'Alok, K, A124',
+  },
+  {
+    id:'a124', name:'A124', emoji:'🤖', role:'Combate',
+    type:'Activa', tier:'A',
+    color:'#00e5ff',
+    stats:{hp:190, velocidad:72, combate:78, supervivencia:80, soporte:60, utilidad:70},
+    skill:{
+      name:'Emoción de Batalla', icon:'⚡',
+      desc:'Convierte 50 EP en HP instantáneamente.',
+      detail:'Conversión: 50 EP → HP · Instantánea',
+      cooldown:'60s',
+    },
+    tags:['EP→HP','Sustain','Combate'],
+    precio:'499 💎',
+    desc:'Convierte EP en vida al instante. Perfecta junto a personajes que regeneran EP como K.',
+    style:'Agresivo / Sustain',
+    synergy:'K, Dimitri, Alok',
+  },
+  {
+    id:'skyler', name:'Skyler', emoji:'🎤', role:'Anti-Gloo',
+    type:'Activa', tier:'B',
+    color:'#ff5fa0',
+    stats:{hp:185, velocidad:70, combate:75, supervivencia:72, soporte:50, utilidad:85},
+    skill:{
+      name:'Onda Sónica', icon:'📻',
+      desc:'Lanza una onda sónica que destruye paredes Gloo en un radio de 100m. Cada Gloo destruida cura 9 HP.',
+      detail:'Alcance: 100m · Cura por Gloo: 9 HP · Destruye múltiples Gloos',
+      cooldown:'60s',
+    },
+    tags:['Anti-Gloo','Curación','Área'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'Rompe paredes Gloo enemigas al instante y se cura al hacerlo. Countera a los jugadores turtles.',
+    style:'Agresivo / Anti-Gloo',
+    synergy:'Kelly, Hayato, Chrono',
+  },
+  {
+    id:'antonio', name:'Antonio', emoji:'🤵', role:'Tanque',
+    type:'Pasiva', tier:'B',
+    color:'#ff8c1a',
+    stats:{hp:230, velocidad:65, combate:65, supervivencia:88, soporte:30, utilidad:55},
+    skill:{
+      name:'Espíritu Mafioso', icon:'💪',
+      desc:'Comienza la partida con 35 HP extra que se restaura automáticamente.',
+      detail:'+35 HP al iniciar · Se restaura automáticamente',
+      cooldown:'Pasiva',
+    },
+    tags:['HP Extra','Tanque','Inicio'],
+    precio:'159 💎 / 8000 🪙',
+    desc:'El más resistente al inicio. Sus 35 HP extra son una ventaja crucial en los primeros enfrentamientos.',
+    style:'Defensivo / Tanque',
+    synergy:'Alok, Dimitri, K',
+  },
+  {
+    id:'dasha', name:'Dasha', emoji:'🎮', role:'Combate',
+    type:'Pasiva', tier:'B',
+    color:'#4fa3ff',
+    stats:{hp:185, velocidad:76, combate:70, supervivencia:65, soporte:40, utilidad:68},
+    skill:{
+      name:'Modo Fiesta', icon:'🎯',
+      desc:'Reduce daño de caídas en 30%, tiempo de rec. de caídas 60%, retroceso acumulado 6%, retroceso máximo 6%.',
+      detail:'-30% daño caída · -60% rec. caída · -6% retroceso',
+      cooldown:'Pasiva',
+    },
+    tags:['Retroceso','Movilidad','Edificios'],
+    precio:'249 💎',
+    desc:'Reduce el retroceso de armas y el daño de caída, lo que la hace perfecta para combate en edificios.',
+    style:'Agresivo / Pecisión',
+    synergy:'Kelly, Hayato, Alok',
+  },
+  {
+    id:'rafael', name:'Rafael', emoji:'🎯', role:'Francotirador',
+    type:'Pasiva', tier:'A',
+    color:'#8090b8',
+    stats:{hp:185, velocidad:68, combate:85, supervivencia:70, soporte:20, utilidad:78},
+    skill:{
+      name:'Silencio Mortal', icon:'🔇',
+      desc:'Los disparos de SR y DMR no revelan tu posición. Los enemigos abatidos no pueden llamar por radio.',
+      detail:'Silencia: SR y DMR · Bloquea radio de aliados derribados',
+      cooldown:'Pasiva',
+    },
+    tags:['Sigilo','Francotirador','Silencio'],
+    precio:'499 💎 / 8000 🪙',
+    desc:'El sniper invisible. Dispara sin revelar tu posición y evita que los derribados llamen ayuda.',
+    style:'Sniper / Pasivo',
+    synergy:'Moco, Wukong, Hayato',
+  },
+  {
+    id:'otho', name:'Otho', emoji:'🔍', role:'Información',
+    type:'Pasiva', tier:'A',
+    color:'#ff8c1a',
+    stats:{hp:185, velocidad:70, combate:62, supervivencia:68, soporte:72, utilidad:90},
+    skill:{
+      name:'Memory Mist', icon:'🔮',
+      desc:'Al derribar a un enemigo, revela la posición de sus compañeros a 20m durante 5 segundos.',
+      detail:'Radio revelado: 20m · Duración: 5s · Comparte info al equipo',
+      cooldown:'Pasiva',
+    },
+    tags:['Información','Marcado','Kill'],
+    precio:'499 💎',
+    desc:'Cada kill revela al escuadrón enemigo completo. Muy poderoso para limpiar squads.',
+    style:'Táctico / Información',
+    synergy:'Moco, Wukong, Kelly',
+  },
+];
+
+const TIERS = ['S','A','B'];
+const TIER_COLORS = {S:'#ffbe00', A:'#9b59ff', B:'#4fa3ff', C:'#1fd97a'};
+const ROLES = [...new Set(CHARS.map(c=>c.role))];
+const TYPE_COLORS = {Activa:'rgba(155,89,255,.2)', Pasiva:'rgba(0,229,255,.15)'};
+const TYPE_TEXT = {Activa:'#b27fff', Pasiva:'#00e5ff'};
+
+let slotA = null, slotB = null;
+let compareFilter = 'todos';
+let browserFilter = 'todos';
+let browserSelected = null;
+
+const COMBOS = [
+  {
+    top:true,
+    chars:['DJ Alok','K','Dimitri','Kelly'],
+    emojis:['🎵','🥋','🩺','🏃'],
+    style:'RUSH COMP',
+    badgeColor:'#ffbe00',
+    desc:'El combo más completo del meta. Alok y Dimitri curan, K gestiona el EP, Kelly da velocidad de rush. Casi invencible en squads.',
+  },
+  {
+    chars:['Hayato','Chrono','Alok','Wukong'],
+    emojis:['⚔️','⏱️','🎵','🐒'],
+    style:'AGRESIVO',
+    badgeColor:'#ff3d3d',
+    desc:'Combate extremo. Hayato hace daño masivo bajo HP, Chrono protege, Alok cura y Wukong embosca para resetear.',
+  },
+  {
+    chars:['Moco','Otho','Kelly','Skyler'],
+    emojis:['💜','🔍','🏃','🎤'],
+    style:'INFORMACIÓN + RUSH',
+    badgeColor:'#c084fc',
+    desc:'Combo de intel. Moco y Otho revelan enemigos constantemente. Kelly rushea y Skyler destruye Gloos para presionar.',
+  },
+  {
+    chars:['K','A124','Dimitri','Antonio'],
+    emojis:['🥋','🤖','🩺','🤵'],
+    style:'TANQUE / SUSTAIN',
+    badgeColor:'#1fd97a',
+    desc:'Máxima supervivencia. Antonio da HP extra, K y A124 convierten EP en vida, Dimitri permite auto-revive.',
+  },
+  {
+    chars:['Rafael','Wukong','Moco','Hayato'],
+    emojis:['🎯','🐒','💜','⚔️'],
+    style:'SNIPER SQUAD',
+    badgeColor:'#8090b8',
+    desc:'Combo de largo alcance. Rafael francotira sin revelar posición, Wukong embosca, Moco revela, Hayato remata.',
+  },
+  {
+    chars:['Kelly','Dasha','Hayato','Alok'],
+    emojis:['🏃','🎮','⚔️','🎵'],
+    style:'PECISIÓN AGRESIVA',
+    badgeColor:'#ff8c1a',
+    desc:'Kelly corre, Dasha reduce retroceso para mayor puntería en movimiento, Hayato destruye armadura y Alok sustenta.',
+  },
+];
+
+// =====================================================
+//  INIT
+// =====================================================
+function init(){
+  renderCompareFilters();
+  renderCompareGrid();
+  renderBrowserFilters();
+  renderBrowserGrid();
+  renderCombos();
+}
+
+// =====================================================
+//  FILTROS
+// =====================================================
+function renderCompareFilters(){
+  const roles = ['todos',...ROLES];
+  document.getElementById('compare-filters').innerHTML = roles.map(r=>
+    `<button class="filter-btn${r===compareFilter?' active':''}" onclick="setCompareFilter('${r}',this)">${r==='todos'?'Todos':r}</button>`
+  ).join('');
+}
+function setCompareFilter(r,btn){
+  compareFilter=r;
+  document.querySelectorAll('#compare-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCompareGrid();
+}
+function renderBrowserFilters(){
+  const roles=['todos',...ROLES];
+  document.getElementById('browser-filters').innerHTML = roles.map(r=>
+    `<button class="filter-btn${r===browserFilter?' active':''}" onclick="setBrowserFilter('${r}',this)">${r==='todos'?'Todos':r}</button>`
+  ).join('');
+}
+function setBrowserFilter(r,btn){
+  browserFilter=r;
+  document.querySelectorAll('#browser-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBrowserGrid();
+}
+
+// =====================================================
+//  GRIDS
+// =====================================================
+function charCard(c, mode){
+  const isA = slotA&&slotA.id===c.id;
+  const isB = slotB&&slotB.id===c.id;
+  const isBSelected = mode==='browser' && browserSelected&&browserSelected.id===c.id;
+  let cls = 'char-card';
+  if(isA) cls+=' selected-a';
+  if(isB) cls+=' selected-b';
+  if(isBSelected) cls+=' selected-a';
+  const onclick = mode==='compare' ? `selectChar('${c.id}')` : `selectBrowserChar('${c.id}')`;
+  return `<div class="${cls}" onclick="${onclick}">
+    ${isA?'<div class="slot-badge slot-a">A</div>':''}
+    ${isB?'<div class="slot-badge slot-b">B</div>':''}
+    <div class="char-avatar" style="background:${c.color}22;border-color:${c.color}55">
+      <span>${c.emoji}</span>
+    </div>
+    <div class="char-name">${c.name}</div>
+    <div class="char-role">${c.role}</div>
+    <div class="char-type" style="background:${TYPE_COLORS[c.type]};color:${TYPE_TEXT[c.type]}">${c.type}</div>
+  </div>`;
+}
+
+function renderCompareGrid(){
+  const list = compareFilter==='todos' ? CHARS : CHARS.filter(c=>c.role===compareFilter);
+  document.getElementById('compare-grid').innerHTML = list.map(c=>charCard(c,'compare')).join('');
+}
+function renderBrowserGrid(){
+  const list = browserFilter==='todos' ? CHARS : CHARS.filter(c=>c.role===browserFilter);
+  document.getElementById('browser-grid').innerHTML = list.map(c=>charCard(c,'browser')).join('');
+}
+
+// =====================================================
+//  SELECT CHAR (COMPARADOR)
+// =====================================================
+function selectChar(id){
+  const c = CHARS.find(x=>x.id===id);
+  if(!slotA || slotA.id===id){
+    if(slotA&&slotA.id===id){ slotA=null; } else slotA=c;
+  } else if(!slotB || slotB.id===id){
+    if(slotB&&slotB.id===id){ slotB=null; } else slotB=c;
+  } else {
+    slotA=slotB; slotB=c;
+  }
+  updateSlotUI();
+  renderCompareGrid();
+  renderComparison();
+}
+
+function clearSlot(slot){
+  if(slot==='a') slotA=null;
+  else slotB=null;
+  updateSlotUI();
+  renderCompareGrid();
+  renderComparison();
+}
+
+function updateSlotUI(){
+  const a = document.getElementById('slot-a');
+  const b = document.getElementById('slot-b');
+  if(slotA){
+    a.className='slot-box filled-a';
+    document.getElementById('slot-a-emoji').textContent=slotA.emoji;
+    document.getElementById('slot-a-name').textContent=slotA.name;
+    document.getElementById('slot-a-hint').textContent='Toca para quitar';
+  } else {
+    a.className='slot-box';
+    document.getElementById('slot-a-emoji').textContent='❓';
+    document.getElementById('slot-a-name').textContent='Personaje A';
+    document.getElementById('slot-a-hint').textContent='Selecciona abajo';
+  }
+  if(slotB){
+    b.className='slot-box filled-b';
+    document.getElementById('slot-b-emoji').textContent=slotB.emoji;
+    document.getElementById('slot-b-name').textContent=slotB.name;
+    document.getElementById('slot-b-hint').textContent='Toca para quitar';
+  } else {
+    b.className='slot-box';
+    document.getElementById('slot-b-emoji').textContent='❓';
+    document.getElementById('slot-b-name').textContent='Personaje B';
+    document.getElementById('slot-b-hint').textContent='Selecciona abajo';
+  }
+}
+
+// =====================================================
+//  RENDERIZAR COMPARACIÓN
+// =====================================================
+function renderComparison(){
+  const area = document.getElementById('compare-result');
+  if(!slotA || !slotB){
+    area.innerHTML='<div class="empty"><div class="ei">⚡</div>Selecciona 2 personajes para ver la comparación</div>';
+    return;
+  }
+  const A=slotA, B=slotB;
+  const statKeys = Object.keys(A.stats);
+  const statLabels = {hp:'HP Base',velocidad:'Velocidad',combate:'Combate',supervivencia:'Supervivencia',soporte:'Soporte',utilidad:'Utilidad'};
+  const statColors = {hp:'#ff3d3d',velocidad:'#1fd97a',combate:'#ff8c1a',supervivencia:'#4fa3ff',soporte:'#9b59ff',utilidad:'#ffbe00'};
+
+  // Score total
+  const scoreA = Object.values(A.stats).reduce((s,v)=>s+v,0);
+  const scoreB = Object.values(B.stats).reduce((s,v)=>s+v,0);
+  const winnerName = scoreA>=scoreB ? A.name : B.name;
+  const winnerColor = scoreA>=scoreB ? '#b27fff' : '#00e5ff';
+
+  area.innerHTML = `
+  <div class="compare-wrapper">
+
+    <!-- HEADER -->
+    <div class="compare-header-row">
+      <div class="ch-char">
+        <div class="ch-emoji">${A.emoji}</div>
+        <div class="ch-name">${A.name}</div>
+        <div class="ch-role">${A.role}</div>
+        <div class="ch-type-badge" style="background:${TYPE_COLORS[A.type]};color:${TYPE_TEXT[A.type]}">${A.type}</div>
+        <div class="ch-skill" style="margin-top:8px">"${A.skill.desc.substring(0,80)}..."</div>
+      </div>
+      <div class="ch-vs">VS<span>comparando</span></div>
+      <div class="ch-char">
+        <div class="ch-emoji">${B.emoji}</div>
+        <div class="ch-name">${B.name}</div>
+        <div class="ch-role">${B.role}</div>
+        <div class="ch-type-badge" style="background:${TYPE_COLORS[B.type]};color:${TYPE_TEXT[B.type]}">${B.type}</div>
+        <div class="ch-skill" style="margin-top:8px">"${B.skill.desc.substring(0,80)}..."</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="card">
+      <div class="card-title">Stats comparados</div>
+      <div class="stat-compare-list">
+        ${statKeys.map(k=>{
+          const va=A.stats[k], vb=B.stats[k], max=100;
+          const winsA=va>vb, winsB=vb>va;
+          return `<div class="sc-row">
+            <div class="sc-side">
+              <div class="sc-val" style="color:${winsA?'var(--purple2)':'var(--text)'}">${va}</div>
+              <div class="sc-bar-wrap"><div class="sc-bar bar-a" style="width:${va}%"></div></div>
+              ${winsA?'<div class="sc-winner">▲ SUPERIOR</div>':''}
+            </div>
+            <div class="sc-label">${statLabels[k]}</div>
+            <div class="sc-side right">
+              <div class="sc-val" style="color:${winsB?'var(--cyan)':'var(--text)'}">${vb}</div>
+              <div class="sc-bar-wrap"><div class="sc-bar bar-b" style="width:${vb}%"></div></div>
+              ${winsB?'<div class="sc-winner" style="color:var(--cyan)">▲ SUPERIOR</div>':''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- HABILIDADES -->
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="sk-header">
+          <span class="sk-icon">${A.skill.icon}</span>
+          <div>
+            <div class="sk-name">${A.skill.name}</div>
+            <div class="sk-type" style="color:${TYPE_TEXT[A.type]}">${A.type} · ${A.name}</div>
+          </div>
+        </div>
+        <div class="sk-desc">${A.skill.desc}</div>
+        <div class="sk-detail sk-border-a">${A.skill.detail}</div>
+        <div class="sk-cd">⏱ Cooldown: ${A.skill.cooldown}</div>
+        <div class="tags-row">${A.tags.map(t=>`<span class="tag" style="background:rgba(155,89,255,.15);color:var(--purple2)">${t}</span>`).join('')}</div>
+      </div>
+      <div class="skill-card">
+        <div class="sk-header">
+          <span class="sk-icon">${B.skill.icon}</span>
+          <div>
+            <div class="sk-name">${B.skill.name}</div>
+            <div class="sk-type" style="color:${TYPE_TEXT[B.type]}">${B.type} · ${B.name}</div>
+          </div>
+        </div>
+        <div class="sk-desc">${B.skill.desc}</div>
+        <div class="sk-detail sk-border-b">${B.skill.detail}</div>
+        <div class="sk-cd">⏱ Cooldown: ${B.skill.cooldown}</div>
+        <div class="tags-row">${B.tags.map(t=>`<span class="tag" style="background:rgba(0,229,255,.1);color:var(--cyan)">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <!-- VEREDICTO -->
+    <div class="verdict-card">
+      <div class="verdict-title">Veredicto</div>
+      <div class="verdict-grid">
+        <div class="verdict-item">
+          <div class="vi-label">Score total ${A.name}</div>
+          <div class="vi-val purple">${scoreA} pts</div>
+        </div>
+        <div class="verdict-item">
+          <div class="vi-label">Score total ${B.name}</div>
+          <div class="vi-val cyan">${scoreB} pts</div>
+        </div>
+        <div class="verdict-item">
+          <div class="vi-label">Estilo ${A.name}</div>
+          <div class="vi-val" style="font-size:13px;color:var(--muted2)">${A.style}</div>
+        </div>
+        <div class="verdict-item">
+          <div class="vi-label">Estilo ${B.name}</div>
+          <div class="vi-val" style="font-size:13px;color:var(--muted2)">${B.style}</div>
+        </div>
+        <div class="verdict-item">
+          <div class="vi-label">Sinergia ${A.name}</div>
+          <div class="vi-val gold" style="font-size:13px">${A.synergy}</div>
+        </div>
+        <div class="verdict-item">
+          <div class="vi-label">Sinergia ${B.name}</div>
+          <div class="vi-val gold" style="font-size:13px">${B.synergy}</div>
+        </div>
+        <div class="verdict-item" style="grid-column:span 2;border-color:${winnerColor}">
+          <div class="vi-label">🏆 Mejor score general</div>
+          <div class="vi-val" style="color:${winnerColor};font-size:20px">${winnerName} gana</div>
+        </div>
+      </div>
+    </div>
+
+  </div>`;
+}
+
+// =====================================================
+//  BROWSER DETAIL
+// =====================================================
+function selectBrowserChar(id){
+  browserSelected = CHARS.find(c=>c.id===id);
+  renderBrowserGrid();
+  renderBrowserDetail();
+}
+
+function renderBrowserDetail(){
+  const c = browserSelected;
+  if(!c){ document.getElementById('browser-detail').innerHTML=''; return; }
+  const statLabels={hp:'HP',velocidad:'Velocidad',combate:'Combate',supervivencia:'Supervivencia',soporte:'Soporte',utilidad:'Utilidad'};
+  document.getElementById('browser-detail').innerHTML=`
+    <div class="card" style="border-color:${c.color}44">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:1rem">
+        <div style="width:64px;height:64px;border-radius:50%;background:${c.color}22;border:2px solid ${c.color}55;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0">${c.emoji}</div>
+        <div>
+          <div style="font-family:var(--font-hd);font-size:24px;font-weight:700;color:#fff">${c.name}</div>
+          <div style="font-size:13px;color:var(--muted2)">${c.role} · Tier <span style="color:${TIER_COLORS[c.tier]};font-weight:700">${c.tier}</span></div>
+          <div style="font-size:13px;color:var(--muted2);margin-top:4px">Precio: ${c.precio}</div>
+        </div>
+      </div>
+      <p style="font-size:14px;color:var(--muted2);line-height:1.7;margin-bottom:1rem">${c.desc}</p>
+      <div class="skill-card" style="margin-bottom:1rem">
+        <div class="sk-header"><span class="sk-icon">${c.skill.icon}</span>
+          <div><div class="sk-name">${c.skill.name}</div><div class="sk-type" style="color:${TYPE_TEXT[c.type]}">${c.type}</div></div>
+        </div>
+        <div class="sk-desc">${c.skill.desc}</div>
+        <div class="sk-detail" style="border-left:3px solid ${c.color}">${c.skill.detail}</div>
+        <div class="sk-cd">⏱ Cooldown: ${c.skill.cooldown}</div>
+        <div class="tags-row">${c.tags.map(t=>`<span class="tag" style="background:${c.color}22;color:${c.color}">${t}</span>`).join('')}</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted2)">🤝 <strong style="color:var(--text)">Mejor con:</strong> ${c.synergy}</div>
+    </div>`;
+}
+
+// =====================================================
+//  COMBOS
+// =====================================================
+function renderCombos(){
+  document.getElementById('combos-grid').innerHTML = COMBOS.map(c=>`
+    <div class="combo-card${c.top?' top':''}">
+      <div class="combo-badge" style="background:${c.badgeColor}22;color:${c.badgeColor}">${c.top?'⭐ META':'COMBO'}</div>
+      <div class="combo-chars">${c.emojis.join(' ')} <span>${c.chars.join(' + ')}</span></div>
+      <div class="combo-style">${c.style}</div>
+      <div class="combo-desc">${c.desc}</div>
+    </div>`).join('');
+}
+
+// =====================================================
+//  TABS
+// =====================================================
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora de Diamantes · Free Fire</title>
+    <link rel="stylesheet" href="CalculadoraDiamantes.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PWP46H8P');</script>
+<!-- End Google Tag Manager -->
+  </head>
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PWP46H8P"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <header>
+      <div class="header-badge">Free Fire · México</div>
+      <h1>💎 Calculadora de <span class="accent">Diamantes</span></h1>
+    </header>
+
+    <div class="container">
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('paquetes', this)">
+          Paquetes
+        </button>
+        <button class="tab" onclick="switchTab('inversa', this)">
+          ¿Cuánto necesito?
+        </button>
+        <button class="tab" onclick="switchTab('comparar', this)">
+          Mejor valor
+        </button>
+      </div>
+
+      <!-- ===== PANEL PAQUETES ===== -->
+      <div class="panel active" id="panel-paquetes">
+        <p class="sec-label">Selecciona un paquete</p>
+        <div class="packs-grid" id="packs-grid"></div>
+        <div id="result-area">
+          <div class="empty-state">
+            <div class="es-icon">💎</div>
+            <div>Toca un paquete para ver el desglose completo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL INVERSA ===== -->
+      <div class="panel" id="panel-inversa">
+        <div class="inv-card">
+          <h3>💰 ¿Cuánto cuesta un ítem?</h3>
+          <p class="preset-label">Ítems frecuentes:</p>
+          <div class="presets" id="presets"></div>
+          <div class="ff-field">
+            <label>Diamantes del ítem</label>
+            <input
+              class="ff-input"
+              type="number"
+              id="inv-gems"
+              value="400"
+              min="1"
+              oninput="calcInversa()"
+            />
+          </div>
+          <div class="costs-grid" id="inv-costs"></div>
+        </div>
+
+        <div class="inv-card">
+          <h3>💵 ¿Qué puedo comprar con mi presupuesto?</h3>
+          <div class="ff-field">
+            <label>Presupuesto (MXN $)</label>
+            <input
+              class="ff-input"
+              type="number"
+              id="inv-budget"
+              value="200"
+              min="1"
+              oninput="calcBudget()"
+            />
+          </div>
+          <div class="budget-result-wrap" id="budget-result"></div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL COMPARAR ===== -->
+      <div class="panel" id="panel-comparar">
+        <p class="compare-header">
+          Ranking de paquetes ordenados por
+          <strong>diamantes por peso</strong> — el que más da por tu dinero
+          aparece primero.
+        </p>
+        <div class="cmp-list" id="compare-list"></div>
+      </div>
+    </div>
+
+    <footer>
+      <strong>Nota:</strong> Los precios son orientativos y pueden variar según
+      la plataforma (iOS, Android, Codashop). Siempre verifica el precio final
+      en tu tienda.
+    </footer>
+
+    <script>
+      // ============================================================
+      //  DATOS
+      // ============================================================
+      const PACKS = [
+        { id: 1, label: "Starter", gems: 100, bonus: 10, mxn: 40 },
+        { id: 2, label: "Básico", gems: 310, bonus: 31, mxn: 119 },
+        { id: 3, label: "Popular", gems: 520, bonus: 52, mxn: 199 },
+        { id: 4, label: "Pro", gems: 1060, bonus: 106, mxn: 389 },
+        {
+          id: 5,
+          label: "Elite",
+          gems: 2180,
+          bonus: 218,
+          mxn: 769,
+          bestValue: true,
+        },
+        { id: 6, label: "Máximo", gems: 5600, bonus: 560, mxn: 1899 },
+      ];
+
+      const ITEMS = [
+        { name: "Spin Royale", gems: 40 },
+        { name: "Skin de arma", gems: 200 },
+        { name: "Pase Booyah", gems: 399 },
+        { name: "Personaje", gems: 499 },
+        { name: "Skin personaje", gems: 599 },
+        { name: "Outfit completo", gems: 899 },
+      ];
+
+      // ============================================================
+      //  UTILIDADES
+      // ============================================================
+      function totalGems(p) {
+        return p.gems + p.bonus;
+      }
+      function rate(p) {
+        return totalGems(p) / p.mxn;
+      } // gems por peso
+
+      let selectedId = null;
+
+      // ============================================================
+      //  PANEL: PAQUETES
+      // ============================================================
+      function renderPacks() {
+        const grid = document.getElementById("packs-grid");
+        grid.innerHTML = PACKS.map(
+          (p) => `
+    <div class="pack${p.bestValue ? " best" : ""}${selectedId === p.id ? " selected" : ""}"
+         onclick="selectPack(${p.id})">
+      <div class="pack-icon">💎</div>
+      <div class="pack-gems">${p.gems.toLocaleString()}</div>
+      <div class="pack-bonus">${p.bonus ? "+" + p.bonus + " bonus" : ""}</div>
+      <div class="pack-price">$${p.mxn.toLocaleString()} MXN</div>
+      <div class="pack-rate">$${(p.mxn / totalGems(p)).toFixed(3)}/💎</div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      function selectPack(id) {
+        selectedId = id;
+        renderPacks();
+        renderResult();
+      }
+
+      function renderResult() {
+        const p = PACKS.find((x) => x.id === selectedId);
+        const area = document.getElementById("result-area");
+        if (!p) return;
+
+        const total = totalGems(p);
+        const r = rate(p);
+        const usd = (p.mxn / 17.18).toFixed(2);
+        const spins = Math.floor(total / 40);
+        const booyah = Math.floor(total / 399);
+        const chars = Math.floor(total / 499);
+
+        area.innerHTML = `
+    <div class="result-box">
+      <div class="result-title">Desglose · ${p.label}</div>
+      <div class="res-grid">
+        <div class="res-item wide">
+          <div class="ri-label">Total diamantes (base + bonus)</div>
+          <div class="ri-val cyan">${total.toLocaleString()} 💎</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Precio MXN</div>
+          <div class="ri-val">$${p.mxn.toLocaleString()}</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Aprox. en USD</div>
+          <div class="ri-val">$${usd}</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Costo por 💎</div>
+          <div class="ri-val green">$${(p.mxn / total).toFixed(3)} MXN</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Bonus incluido</div>
+          <div class="ri-val gold">+${p.bonus} 💎</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Spins Royale posibles</div>
+          <div class="ri-val gem">${spins} giros</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Pases Booyah posibles</div>
+          <div class="ri-val">${booyah} pases</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Personajes posibles</div>
+          <div class="ri-val">${chars} personajes</div>
+        </div>
+      </div>
+    </div>
+  `;
+      }
+
+      // ============================================================
+      //  PANEL: INVERSA
+      // ============================================================
+      function renderPresets() {
+        const c = document.getElementById("presets");
+        c.innerHTML = ITEMS.map(
+          (it) =>
+            `<button class="preset-btn" onclick="applyPreset(${it.gems}, this)">${it.name}<br><small>${it.gems} 💎</small></button>`,
+        ).join("");
+      }
+
+      function applyPreset(gems, btn) {
+        document.getElementById("inv-gems").value = gems;
+        document
+          .querySelectorAll(".preset-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        calcInversa();
+      }
+
+      function calcInversa() {
+        const gems = parseInt(document.getElementById("inv-gems").value) || 0;
+        const c = document.getElementById("inv-costs");
+        c.innerHTML = PACKS.map((p) => {
+          const packsNeeded = Math.ceil(gems / totalGems(p));
+          const cost = packsNeeded * p.mxn;
+          return `
+      <div class="cost-item">
+        <div class="ci-pack">${p.label} (${p.gems}+${p.bonus})</div>
+        <div class="ci-val">$${cost.toLocaleString()} MXN</div>
+        <div class="ci-detail">${packsNeeded} ${packsNeeded === 1 ? "paquete" : "paquetes"}</div>
+      </div>`;
+        }).join("");
+      }
+
+      function calcBudget() {
+        const budget =
+          parseFloat(document.getElementById("inv-budget").value) || 0;
+        const el = document.getElementById("budget-result");
+
+        let best = null;
+        PACKS.forEach((p) => {
+          const count = Math.floor(budget / p.mxn);
+          if (count > 0) {
+            const total = count * totalGems(p);
+            if (!best || total > best.total) {
+              best = { pack: p, count, total, spent: count * p.mxn };
+            }
+          }
+        });
+
+        if (!best) {
+          el.innerHTML = `<p style="color:var(--orange);font-size:14px">El presupuesto es menor al paquete más pequeño ($40 MXN)</p>`;
+          return;
+        }
+
+        const leftover = (budget - best.spent).toFixed(0);
+        const spins = Math.floor(best.total / 40);
+        const booyah = Math.floor(best.total / 399);
+
+        el.innerHTML = `
+    <div class="result-box">
+      <div class="result-title">Mejor opción con $${budget.toLocaleString()} MXN</div>
+      <div class="res-grid">
+        <div class="res-item wide">
+          <div class="ri-label">Paquete recomendado</div>
+          <div class="ri-val cyan">${best.pack.label} × ${best.count}</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Total diamantes</div>
+          <div class="ri-val cyan">${best.total.toLocaleString()} 💎</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Gasto real</div>
+          <div class="ri-val">$${best.spent.toLocaleString()} MXN</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Cambio sobrante</div>
+          <div class="ri-val ${leftover > 0 ? "green" : ""}">$${leftover} MXN</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Spins posibles</div>
+          <div class="ri-val gem">${spins} giros</div>
+        </div>
+        <div class="res-item">
+          <div class="ri-label">Pases Booyah</div>
+          <div class="ri-val gold">${booyah} pases</div>
+        </div>
+      </div>
+    </div>`;
+      }
+
+      // ============================================================
+      //  PANEL: COMPARAR
+      // ============================================================
+      function renderCompare() {
+        const maxRate = Math.max(...PACKS.map(rate));
+        const sorted = [...PACKS].sort((a, b) => rate(b) - rate(a));
+        const list = document.getElementById("compare-list");
+
+        list.innerHTML = sorted
+          .map((p, i) => {
+            const r = rate(p);
+            const pct = Math.round((r / maxRate) * 100);
+            const win = i === 0;
+            return `
+      <div class="cmp-row${win ? " winner" : ""}">
+        <div class="cmp-rank">${win ? "👑" : "#" + (i + 1)}</div>
+        <div class="cmp-info">
+          <div class="ci-name">${p.label}</div>
+          <div class="ci-gems">${totalGems(p).toLocaleString()} 💎 (${p.gems}+${p.bonus} bonus)</div>
+        </div>
+        <div class="cmp-bar-wrap">
+          <div class="cmp-bar-bg"><div class="cmp-bar-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">${pct}% de eficiencia</div>
+        </div>
+        <div class="cmp-price">$${p.mxn.toLocaleString()}</div>
+        <div class="cmp-rate">${r.toFixed(2)} 💎/$</div>
+      </div>`;
+          })
+          .join("");
+      }
+
+      // ============================================================
+      //  NAVEGACIÓN TABS
+      // ============================================================
+      function switchTab(name, btn) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + name).classList.add("active");
+      }
+
+      // ============================================================
+      //  INIT
+      // ============================================================
+      renderPacks();
+      renderPresets();
+      calcInversa();
+      calcBudget();
+      renderCompare();
+    </script>
+  </body>
+</html>

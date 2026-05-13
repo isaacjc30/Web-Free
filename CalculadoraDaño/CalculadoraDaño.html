@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Daño · Free Fire</title>
+<link rel="stylesheet" href="CalculadoraDaño.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PWP46H8P');</script>
+<!-- End Google Tag Manager -->
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PWP46H8P"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<header>
+  <div class="hdr-badge">Free Fire</div>
+  <h1>🔫 Calculadora de <span class="accent">Daño</span></h1>
+  <p>Selecciona arma, zona del cuerpo y armadura para calcular daño real</p>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('calc',this)">Calculadora</button>
+    <button class="tab" onclick="switchTab('dps',this)">Comparar DPS</button>
+    <button class="tab" onclick="switchTab('ttk',this)">TTK por arma</button>
+  </div>
+
+  <!-- ===== CALCULADORA ===== -->
+  <div class="panel active" id="panel-calc">
+
+    <div class="card">
+      <div class="card-title">1 · Elige categoría y arma</div>
+      <div class="category-tabs" id="cat-tabs"></div>
+      <div class="weapons-grid" id="weapons-grid">
+        <div class="empty"><div class="ei">🎯</div>Selecciona una categoría</div>
+      </div>
+      <div id="weapon-stats-area"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2 · Configura el combate</div>
+      <div class="selects-row">
+        <div class="ff-select-wrap">
+          <label>Zona del cuerpo</label>
+          <select class="ff-select" id="sel-zone" onchange="calcDamage()">
+            <option value="head">Cabeza (×2.0)</option>
+            <option value="chest" selected>Pecho (×1.0)</option>
+            <option value="limb">Extremidades (×0.85)</option>
+          </select>
+        </div>
+        <div class="ff-select-wrap">
+          <label>Armadura enemiga</label>
+          <select class="ff-select" id="sel-armor" onchange="calcDamage()">
+            <option value="0">Sin armadura</option>
+            <option value="26" selected>Chaleco Nv.1 (−26%)</option>
+            <option value="40">Chaleco Nv.2 (−40%)</option>
+            <option value="50">Chaleco Nv.3 (−50%)</option>
+          </select>
+        </div>
+        <div class="ff-select-wrap">
+          <label>Casco enemigo</label>
+          <select class="ff-select" id="sel-helmet" onchange="calcDamage()">
+            <option value="0" selected>Sin casco</option>
+            <option value="30">Casco Nv.1 (−30%)</option>
+            <option value="40">Casco Nv.2 (−40%)</option>
+            <option value="50">Casco Nv.3 (−50%)</option>
+          </select>
+        </div>
+        <div class="ff-select-wrap">
+          <label>HP enemigo</label>
+          <select class="ff-select" id="sel-hp" onchange="calcDamage()">
+            <option value="200">200 HP (chaleco vivo)</option>
+            <option value="100" selected>100 HP (base)</option>
+            <option value="75">75 HP (dañado)</option>
+            <option value="50">50 HP (bajo)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec-label">Modificadores activos</div>
+      <div class="mods-row" id="mods-row">
+        <button class="mod-btn" data-mod="headshot_bonus" onclick="toggleMod(this)">🎯 Headshot mastery</button>
+        <button class="mod-btn" data-mod="silencer" onclick="toggleMod(this)">🔇 Silenciador (−10% dmg)</button>
+        <button class="mod-btn" data-mod="grip" onclick="toggleMod(this)">🔩 Grip tape (+5% dmg)</button>
+        <button class="mod-btn" data-mod="char_jota" onclick="toggleMod(this)">⚡ Jota activo</button>
+        <button class="mod-btn" data-mod="char_hayato" onclick="toggleMod(this)">🌀 Hayato blade (+10%)</button>
+      </div>
+    </div>
+
+    <div id="result-area">
+      <div class="empty"><div class="ei">💥</div>Selecciona un arma para ver el cálculo de daño</div>
+    </div>
+
+  </div>
+
+  <!-- ===== DPS COMPARAR ===== -->
+  <div class="panel" id="panel-dps">
+    <div class="card">
+      <div class="card-title">Comparar DPS</div>
+      <div class="selects-row" style="margin-bottom:1rem">
+        <div class="ff-select-wrap">
+          <label>Contra armadura</label>
+          <select class="ff-select" id="dps-armor" onchange="renderDPS()">
+            <option value="0">Sin armadura</option>
+            <option value="26" selected>Chaleco Nv.1</option>
+            <option value="40">Chaleco Nv.2</option>
+            <option value="50">Chaleco Nv.3</option>
+          </select>
+        </div>
+        <div class="ff-select-wrap">
+          <label>Zona</label>
+          <select class="ff-select" id="dps-zone" onchange="renderDPS()">
+            <option value="head">Cabeza</option>
+            <option value="chest" selected>Pecho</option>
+            <option value="limb">Extremidades</option>
+          </select>
+        </div>
+        <div class="ff-select-wrap">
+          <label>Categoría</label>
+          <select class="ff-select" id="dps-cat" onchange="renderDPS()">
+            <option value="all">Todas</option>
+            <option value="AR">Rifles de Asalto</option>
+            <option value="SMG">Subfusiles</option>
+            <option value="SG">Escopetas</option>
+            <option value="SR">Francotiradores</option>
+            <option value="LMG">Ametralladoras</option>
+            <option value="Pistola">Pistolas</option>
+          </select>
+        </div>
+      </div>
+      <div class="dps-compare" id="dps-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== TTK ===== -->
+  <div class="panel" id="panel-ttk">
+    <div class="card">
+      <div class="card-title">Time To Kill (TTK)</div>
+      <p style="font-size:13px;color:var(--muted2);margin-bottom:1rem">Tiempo en segundos para eliminar un enemigo con 100 HP según zona de impacto y armadura.</p>
+      <div class="selects-row" style="margin-bottom:1rem">
+        <div class="ff-select-wrap">
+          <label>Armadura</label>
+          <select class="ff-select" id="ttk-armor" onchange="renderTTK()">
+            <option value="0">Sin armadura</option>
+            <option value="26" selected>Chaleco Nv.1</option>
+            <option value="40">Chaleco Nv.2</option>
+            <option value="50">Chaleco Nv.3</option>
+          </select>
+        </div>
+        <div class="ff-select-wrap">
+          <label>Zona</label>
+          <select class="ff-select" id="ttk-zone" onchange="renderTTK()">
+            <option value="head">Cabeza</option>
+            <option value="chest" selected>Pecho</option>
+            <option value="limb">Extremidades</option>
+          </select>
+        </div>
+      </div>
+      <div id="ttk-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>Nota:</strong> Las estadísticas se basan en datos de la versión OB52. Garena puede ajustar valores sin previo aviso.
+</footer>
+
+<script>
+// =============================================================
+//  BASE DE DATOS DE ARMAS
+// =============================================================
+const WEAPONS = [
+  // AR
+  {id:'groza',   name:'Groza',    type:'AR', icon:'🔫', dmg:61, rate:72, range:55, reload:2.1, mag:30, armorPen:0.08},
+  {id:'m4a1',    name:'M4A1',     type:'AR', icon:'🔫', dmg:51, rate:67, range:62, reload:2.2, mag:30, armorPen:0.05},
+  {id:'scar',    name:'SCAR',     type:'AR', icon:'🔫', dmg:54, rate:58, range:65, reload:2.4, mag:30, armorPen:0.05},
+  {id:'ak',      name:'AK',       type:'AR', icon:'🔫', dmg:61, rate:58, range:58, reload:2.3, mag:30, armorPen:0.06},
+  {id:'famas',   name:'FAMAS',    type:'AR', icon:'🔫', dmg:45, rate:75, range:68, reload:2.0, mag:25, armorPen:0.04},
+  {id:'aug',     name:'AUG',      type:'AR', icon:'🔫', dmg:56, rate:60, range:66, reload:2.3, mag:30, armorPen:0.05},
+  {id:'an94',    name:'AN94',     type:'AR', icon:'🔫', dmg:60, rate:56, range:60, reload:2.5, mag:30, armorPen:0.06},
+  // SMG
+  {id:'mp40',    name:'MP40',     type:'SMG',icon:'🔫', dmg:48, rate:83, range:35, reload:1.8, mag:20, armorPen:0.02},
+  {id:'ump',     name:'UMP',      type:'SMG',icon:'🔫', dmg:50, rate:70, range:43, reload:2.0, mag:25, armorPen:0.10},
+  {id:'mac10',   name:'MAC10',    type:'SMG',icon:'🔫', dmg:36, rate:92, range:28, reload:1.6, mag:32, armorPen:0.02},
+  {id:'mp5',     name:'MP5',      type:'SMG',icon:'🔫', dmg:44, rate:75, range:38, reload:1.9, mag:30, armorPen:0.03},
+  {id:'p90',     name:'P90',      type:'SMG',icon:'🔫', dmg:41, rate:78, range:40, reload:2.1, mag:50, armorPen:0.03},
+  // SG
+  {id:'m1887',   name:'M1887',    type:'SG', icon:'🔫', dmg:100,rate:20, range:18, reload:2.8, mag:2,  armorPen:0.0},
+  {id:'mag7',    name:'MAG-7',    type:'SG', icon:'🔫', dmg:85, rate:28, range:15, reload:2.4, mag:5,  armorPen:0.0},
+  {id:'spas12',  name:'SPAS-12',  type:'SG', icon:'🔫', dmg:90, rate:22, range:16, reload:3.0, mag:6,  armorPen:0.0},
+  {id:'m1014',   name:'M1014',    type:'SG', icon:'🔫', dmg:88, rate:24, range:14, reload:2.6, mag:7,  armorPen:0.0},
+  // SR
+  {id:'awm',     name:'AWM',      type:'SR', icon:'🎯', dmg:90, rate:20, range:91, reload:3.2, mag:5,  armorPen:0.35},
+  {id:'kar98',   name:'Kar98K',   type:'SR', icon:'🎯', dmg:83, rate:22, range:85, reload:3.0, mag:5,  armorPen:0.25},
+  {id:'svd',     name:'SVD',      type:'SR', icon:'🎯', dmg:72, rate:35, range:80, reload:3.0, mag:10, armorPen:0.20},
+  {id:'m82b',    name:'M82B',     type:'SR', icon:'🎯', dmg:80, rate:18, range:88, reload:3.5, mag:5,  armorPen:0.50},
+  {id:'woodpeck',name:'Woodpecker',type:'SR',icon:'🎯', dmg:73, rate:38, range:78, reload:2.8, mag:8,  armorPen:0.40},
+  // LMG
+  {id:'m60',     name:'M60',      type:'LMG',icon:'🔫', dmg:51, rate:58, range:66, reload:4.5, mag:70, armorPen:0.08},
+  {id:'m249',    name:'M249',     type:'LMG',icon:'🔫', dmg:45, rate:65, range:64, reload:5.0, mag:100,armorPen:0.08},
+  // Pistola
+  {id:'deagle',  name:'Desert Eagle',type:'Pistola',icon:'🔫',dmg:62,rate:30,range:50,reload:1.8,mag:7,armorPen:0.05},
+  {id:'g18',     name:'Glock 18', type:'Pistola',icon:'🔫', dmg:32, rate:85, range:28, reload:1.5, mag:18,armorPen:0.01},
+  {id:'usp',     name:'USP',      type:'Pistola',icon:'🔫', dmg:44, rate:45, range:40, reload:1.7, mag:12,armorPen:0.03},
+];
+
+const CATEGORIES = ['AR','SMG','SG','SR','LMG','Pistola'];
+const CAT_LABELS = {AR:'Asalto',SMG:'Subfusil',SG:'Escopeta',SR:'Francotirador',LMG:'Ametralladora',Pistola:'Pistola'};
+
+const ZONE_MULT  = {head:2.0, chest:1.0, limb:0.85};
+const ZONE_LABEL = {head:'Cabeza', chest:'Pecho', limb:'Extremidades'};
+
+// Tasa de disparo en disparos/seg a partir del stat (0-100 → aprox 1-20 rps)
+function rps(w){ return 1 + (w.rate / 100) * 19; }
+
+let selectedWeapon = null;
+let selectedCat    = 'AR';
+let activeMods     = new Set();
+
+// =============================================================
+//  INIT
+// =============================================================
+function init(){
+  renderCatTabs();
+  renderWeapons();
+  renderDPS();
+  renderTTK();
+}
+
+// =============================================================
+//  CALC PRINCIPAL
+// =============================================================
+function calcRawDamage(weapon, zone, armorPct, helmetPct, mods){
+  let dmg = weapon.dmg;
+  const zMult = ZONE_MULT[zone];
+
+  // Modificadores de accesorios
+  if(mods.has('silencer'))    dmg *= 0.90;
+  if(mods.has('grip'))        dmg *= 1.05;
+  if(mods.has('char_hayato')) dmg *= 1.10;
+
+  // Penetración de armadura
+  const effectivePen = weapon.armorPen;
+  let protection = (zone === 'head' ? helmetPct : armorPct) / 100;
+  protection = protection * (1 - effectivePen);
+
+  dmg = dmg * zMult * (1 - protection);
+
+  if(mods.has('headshot_bonus') && zone === 'head') dmg *= 1.1;
+
+  return Math.round(dmg);
+}
+
+function calcDamage(){
+  if(!selectedWeapon) return;
+  const zone    = document.getElementById('sel-zone').value;
+  const armorPct  = parseInt(document.getElementById('sel-armor').value);
+  const helmetPct = parseInt(document.getElementById('sel-helmet').value);
+  const hp      = parseInt(document.getElementById('sel-hp').value);
+  const dmg     = calcRawDamage(selectedWeapon, zone, armorPct, helmetPct, activeMods);
+  const shotsToKill = Math.ceil(hp / dmg);
+  const dpsVal  = Math.round(dmg * rps(selectedWeapon));
+  const ttk     = shotsToKill <= 0 ? 0 : ((shotsToKill - 1) / rps(selectedWeapon)).toFixed(2);
+  const magEmpty = selectedWeapon.mag < shotsToKill;
+
+  // shots per zone
+  const zones   = ['head','chest','limb'];
+  const zoneShots = zones.map(z => ({
+    label: ZONE_LABEL[z],
+    shots: Math.ceil(hp / calcRawDamage(selectedWeapon, z, armorPct, helmetPct, activeMods))
+  }));
+
+  const area = document.getElementById('result-area');
+  area.innerHTML = `
+    <div class="result-main">
+      <div class="dmg-hero">
+        <div class="dh-label">Daño por disparo · ${ZONE_LABEL[zone]}</div>
+        <div class="dh-val">${dmg}</div>
+        <div class="dh-sub">${selectedWeapon.name} · ${selectedWeapon.type} · Armadura Nv.${armorPct===0?'0':armorPct===26?'1':armorPct===40?'2':'3'}</div>
+      </div>
+      <div class="dmg-grid">
+        <div class="dmg-item">
+          <div class="di-label">Disparos para matar</div>
+          <div class="di-val red">${shotsToKill} tiros</div>
+        </div>
+        <div class="dmg-item">
+          <div class="di-label">TTK estimado</div>
+          <div class="di-val orange">${ttk}s</div>
+        </div>
+        <div class="dmg-item">
+          <div class="di-label">DPS</div>
+          <div class="di-val gold">${dpsVal}</div>
+        </div>
+        <div class="dmg-item">
+          <div class="di-label">Cargador</div>
+          <div class="di-val ${magEmpty?'red':'green'}">${selectedWeapon.mag} balas${magEmpty?' ⚠':'✓'}</div>
+        </div>
+        <div class="dmg-item">
+          <div class="di-label">Cadencia</div>
+          <div class="di-val cyan">${rps(selectedWeapon).toFixed(1)} disp/s</div>
+        </div>
+        <div class="dmg-item">
+          <div class="di-label">Penetr. armadura</div>
+          <div class="di-val">${Math.round(selectedWeapon.armorPen*100)}%</div>
+        </div>
+      </div>
+      <div class="stk-section">
+        <div class="stk-title">Disparos para matar · por zona (mismo enemigo)</div>
+        <div class="stk-grid">
+          ${zoneShots.map(z => {
+            const cls = z.shots===1?'one':z.shots===2?'two':z.shots<=4?'three':'many';
+            return `<div class="stk-item">
+              <div class="stk-zone">${z.label}</div>
+              <div class="stk-shots ${cls}">${z.shots}</div>
+              <div class="stk-detail">disparos</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// =============================================================
+//  PANEL: CAT TABS & WEAPON GRID
+// =============================================================
+function renderCatTabs(){
+  document.getElementById('cat-tabs').innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-btn${c===selectedCat?' active':''}" onclick="selectCat('${c}',this)">${CAT_LABELS[c]}</button>`
+  ).join('');
+}
+
+function selectCat(cat, btn){
+  selectedCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWeapons();
+}
+
+function renderWeapons(){
+  const list = WEAPONS.filter(w=>w.type===selectedCat);
+  const g = document.getElementById('weapons-grid');
+  g.innerHTML = list.map(w =>
+    `<div class="weapon-btn${selectedWeapon&&selectedWeapon.id===w.id?' selected':''}" onclick="selectWeapon('${w.id}')">
+      <div class="wb-icon">${w.icon}</div>
+      <div class="wb-name">${w.name}</div>
+      <div class="wb-type">${w.type}</div>
+    </div>`
+  ).join('');
+}
+
+function selectWeapon(id){
+  selectedWeapon = WEAPONS.find(w=>w.id===id);
+  renderWeapons();
+  renderWeaponStats();
+  calcDamage();
+}
+
+function renderWeaponStats(){
+  if(!selectedWeapon){ document.getElementById('weapon-stats-area').innerHTML=''; return; }
+  const w = selectedWeapon;
+  const stats = [
+    {label:'Daño base',  val:w.dmg,   max:100, color:'fill-red'},
+    {label:'Cadencia',   val:w.rate,  max:100, color:'fill-orange'},
+    {label:'Alcance',    val:w.range, max:100, color:'fill-cyan'},
+    {label:'Cargador',   val:Math.min(w.mag,100), max:100, color:'fill-green'},
+    {label:'Pen. armadura',val:Math.round(w.armorPen*100),max:50,color:'fill-blue'},
+    {label:'Recarga (inv)',val:Math.round((1-(w.reload/6))*100),max:100,color:'fill-gold'},
+  ];
+  document.getElementById('weapon-stats-area').innerHTML = `
+    <div class="weapon-stats">
+      ${stats.map(s=>`
+        <div class="stat-bar-row">
+          <div class="sbr-top">
+            <span class="sbr-label">${s.label}</span>
+            <span class="sbr-val">${s.val}</span>
+          </div>
+          <div class="sbr-track"><div class="sbr-fill ${s.color}" style="width:${Math.min(100,Math.round(s.val/s.max*100))}%"></div></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// =============================================================
+//  MODS TOGGLE
+// =============================================================
+function toggleMod(btn){
+  const mod = btn.dataset.mod;
+  if(activeMods.has(mod)){ activeMods.delete(mod); btn.classList.remove('active'); }
+  else{ activeMods.add(mod); btn.classList.add('active'); }
+  calcDamage();
+}
+
+// =============================================================
+//  PANEL: DPS
+// =============================================================
+function renderDPS(){
+  const armorPct = parseInt(document.getElementById('dps-armor').value);
+  const zone     = document.getElementById('dps-zone').value;
+  const cat      = document.getElementById('dps-cat').value;
+
+  let list = cat==='all' ? WEAPONS : WEAPONS.filter(w=>w.type===cat);
+  list = list.map(w=>({
+    ...w,
+    dmgCalc: calcRawDamage(w, zone, armorPct, 0, new Set()),
+    dpsCalc: Math.round(calcRawDamage(w, zone, armorPct, 0, new Set()) * rps(w))
+  })).sort((a,b)=>b.dpsCalc-a.dpsCalc);
+
+  const maxDPS = list[0]?.dpsCalc || 1;
+
+  document.getElementById('dps-list').innerHTML = list.map((w,i)=>`
+    <div class="dps-row${i===0?' top':''}">
+      <div>
+        <div class="dps-name">${w.name}</div>
+        <div class="dps-type">${CAT_LABELS[w.type]}</div>
+      </div>
+      <div class="dps-bar-wrap">
+        <div class="dps-bar-bg"><div class="dps-bar-fill" style="width:${Math.round(w.dpsCalc/maxDPS*100)}%"></div></div>
+      </div>
+      <div class="dps-val">${w.dpsCalc}</div>
+      <div class="dps-shots">${w.dmgCalc} dmg</div>
+    </div>`).join('');
+}
+
+// =============================================================
+//  PANEL: TTK
+// =============================================================
+function renderTTK(){
+  const armorPct = parseInt(document.getElementById('ttk-armor').value);
+  const zone     = document.getElementById('ttk-zone').value;
+  const HP       = 100;
+
+  const list = WEAPONS.map(w=>{
+    const dmg  = calcRawDamage(w, zone, armorPct, 0, new Set());
+    const shots= Math.ceil(HP / dmg);
+    const ttk  = shots <= 1 ? 0 : ((shots-1) / rps(w));
+    return {...w, shots, ttk};
+  }).sort((a,b)=>a.ttk-b.ttk);
+
+  document.getElementById('ttk-list').innerHTML = `
+    <div class="dps-compare">
+      ${list.map((w,i)=>`
+        <div class="dps-row${i===0?' top':''}">
+          <div>
+            <div class="dps-name">${w.name}</div>
+            <div class="dps-type">${CAT_LABELS[w.type]}</div>
+          </div>
+          <div class="dps-bar-wrap">
+            <div class="dps-bar-bg">
+              <div class="dps-bar-fill" style="width:${Math.round((1-(w.ttk/3))*100)}%;background:${i===0?'var(--gold)':'var(--red)'}"></div>
+            </div>
+          </div>
+          <div class="dps-val" style="color:${i===0?'var(--gold)':'var(--red)'}">${w.ttk.toFixed(2)}s</div>
+          <div class="dps-shots">${w.shots} tiros</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// =============================================================
+//  TAB SWITCH
+// =============================================================
+function switchTab(name, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+init();
+</script>
+</body>
+</html>
